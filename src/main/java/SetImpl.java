@@ -163,16 +163,35 @@ public class SetImpl<T extends Comparable<T>> implements Set<T> {
         return curr != null && curr.value.compareTo(value) == 0 && !curr.next.marked;
     }
 
+    /**
+     * Walks from head; any live node means "not empty". If the walk reaches the
+     * end, it is valid only if head.next is still the same link: then every node
+     * on the path was already marked (marks are permanent and a marked link never
+     * changes), so at that moment the set was empty. Otherwise a node was linked
+     * in at the front meanwhile and the walk is repeated; that happens only when
+     * another thread completed an update, so this is lock-free.
+     */
     @Override
     public boolean isEmpty() {
-        Node<T> curr = head.next.node;
-        while (curr != null) {
-            if (!curr.next.marked) {
+        for (;;) {
+            Link<T> first = head.next;
+            Node<T> curr = first.node;
+            boolean live = false;
+            while (curr != null) {
+                Link<T> link = curr.next;
+                if (!link.marked) {
+                    live = true;
+                    break;
+                }
+                curr = link.node;
+            }
+            if (live) {
                 return false;
             }
-            curr = curr.next.node;
+            if (head.next == first) {
+                return true;
+            }
         }
-        return true;
     }
 
     @Override
