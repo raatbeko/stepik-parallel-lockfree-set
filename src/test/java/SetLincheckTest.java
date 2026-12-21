@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jetbrains.kotlinx.lincheck.LinChecker;
 import org.jetbrains.kotlinx.lincheck.annotations.Operation;
 import org.jetbrains.kotlinx.lincheck.annotations.Param;
 import org.jetbrains.kotlinx.lincheck.paramgen.IntGen;
@@ -46,22 +47,22 @@ public class SetLincheckTest {
 
     @Test
     public void stressTest() {
-        new StressOptions()
+        StressOptions options = new StressOptions()
                 .iterations(100)
                 .invocationsPerIteration(5_000)
                 .threads(3)
-                .actorsPerThread(3)
-                .check(this.getClass());
+                .actorsPerThread(3);
+        LinChecker.check(SetLincheckTest.class, options);
     }
 
     @Test
     public void modelCheckingTest() {
-        new ModelCheckingOptions()
+        ModelCheckingOptions options = new ModelCheckingOptions()
                 .iterations(100)
                 .invocationsPerIteration(5_000)
                 .threads(3)
                 .actorsPerThread(3)
-                .checkObstructionFreedom(true)
-                .check(this.getClass());
+                .checkObstructionFreedom(true);
+        LinChecker.check(SetLincheckTest.class, options);
     }
 }
