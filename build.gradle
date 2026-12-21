@@ -1,0 +1,31 @@
+plugins {
+    id 'java'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'org.jetbrains.kotlinx:lincheck:2.39'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+test {
+    useJUnit()
+    maxHeapSize = '2g'
+    jvmArgs '--add-opens', 'java.base/jdk.internal.misc=ALL-UNNAMED',
+            '--add-exports', 'java.base/jdk.internal.util=ALL-UNNAMED',
+            '--add-exports', 'java.base/sun.security.action=ALL-UNNAMED'
+    testLogging {
+        events 'passed', 'failed'
+        exceptionFormat 'full'
+        showStandardStreams = true
+    }
+}
